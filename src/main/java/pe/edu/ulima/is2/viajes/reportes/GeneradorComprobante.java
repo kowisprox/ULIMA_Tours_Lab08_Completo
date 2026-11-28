@@ -46,20 +46,7 @@ public class GeneradorComprobante {
             }
             s += "----------------------------------------\n";
             if (detalle) {
-                // detalle del paquete
-                s += "Paquete: " + r.getPaquete().getCodigo() + " - " + r.getPaquete().getDestino() + "\n";
-                s += "Salida: " + (r.getPaquete().getFechaSalida().getDayOfMonth() < 10 ? "0" : "")
-                        + r.getPaquete().getFechaSalida().getDayOfMonth() + "/"
-                        + (r.getPaquete().getFechaSalida().getMonthValue() < 10 ? "0" : "")
-                        + r.getPaquete().getFechaSalida().getMonthValue() + "/"
-                        + r.getPaquete().getFechaSalida().getYear() + " (" + r.getPaquete().getDuracionDias()
-                        + " dias)\n";
-                s += "Pasajeros: " + r.getPasajeros() + " x S/ "
-                        + String.format(Locale.US, "%.2f", r.getPaquete().getPrecioPorPersona().doubleValue()) + "\n";
-                if (r.isSeguroCancelacion()) {
-                    s += "Incluye seguro de cancelacion\n";
-                }
-                s += "----------------------------------------\n";
+                s += descripcionDetalle(r);
             }
             s += "TOTAL: S/ " + String.format(Locale.US, "%.2f", t) + "\n";
         } else if (tipo.equals("FACTURA")) {
@@ -86,20 +73,7 @@ public class GeneradorComprobante {
             }
             s += "----------------------------------------\n";
             if (detalle) {
-                // detalle del paquete
-                s += "Paquete: " + r.getPaquete().getCodigo() + " - " + r.getPaquete().getDestino() + "\n";
-                s += "Salida: " + (r.getPaquete().getFechaSalida().getDayOfMonth() < 10 ? "0" : "")
-                        + r.getPaquete().getFechaSalida().getDayOfMonth() + "/"
-                        + (r.getPaquete().getFechaSalida().getMonthValue() < 10 ? "0" : "")
-                        + r.getPaquete().getFechaSalida().getMonthValue() + "/"
-                        + r.getPaquete().getFechaSalida().getYear() + " (" + r.getPaquete().getDuracionDias()
-                        + " dias)\n";
-                s += "Pasajeros: " + r.getPasajeros() + " x S/ "
-                        + String.format(Locale.US, "%.2f", r.getPaquete().getPrecioPorPersona().doubleValue()) + "\n";
-                if (r.isSeguroCancelacion()) {
-                    s += "Incluye seguro de cancelacion\n";
-                }
-                s += "----------------------------------------\n";
+                s += descripcionDetalle(r);
             }
             // los paquetes internacionales son exportacion de servicios y no pagan IGV
             if (r.getPaquete().getTipoDestino() == TipoDestino.INTERNACIONAL) {
@@ -127,4 +101,24 @@ public class GeneradorComprobante {
         return s;
     }
 
+
+    /** Se reutiliza en boletas y facturas sin alterar el texto emitido. */
+    private String descripcionDetalle(Reserva r) {
+        String s = "";
+                // detalle del paquete
+                s += "Paquete: " + r.getPaquete().getCodigo() + " - " + r.getPaquete().getDestino() + "\n";
+                s += "Salida: " + (r.getPaquete().getFechaSalida().getDayOfMonth() < 10 ? "0" : "")
+                        + r.getPaquete().getFechaSalida().getDayOfMonth() + "/"
+                        + (r.getPaquete().getFechaSalida().getMonthValue() < 10 ? "0" : "")
+                        + r.getPaquete().getFechaSalida().getMonthValue() + "/"
+                        + r.getPaquete().getFechaSalida().getYear() + " (" + r.getPaquete().getDuracionDias()
+                        + " dias)\n";
+                s += "Pasajeros: " + r.getPasajeros() + " x S/ "
+                        + String.format(Locale.US, "%.2f", r.getPaquete().getPrecioPorPersona().doubleValue()) + "\n";
+                if (r.isSeguroCancelacion()) {
+                    s += "Incluye seguro de cancelacion\n";
+                }
+                s += "----------------------------------------\n";
+                    return s;
+    }
 }
