@@ -13,6 +13,9 @@ import java.util.Locale;
  */
 public class GeneradorComprobante {
 
+    private static final int UMBRAL_DOCUMENTO_BOLETA = 700;
+    private static final double FACTOR_IGV = 1.18;
+
     private int correlativoBoletas = 1;  // correlativo de boletas
     private int correlativoFacturas = 1; // correlativo de facturas
 
@@ -37,7 +40,7 @@ public class GeneradorComprobante {
                     + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
             s += "Cliente: " + r.getCliente().getNombres() + "\n";
             // si el monto supera 700 se debe mostrar el documento del cliente
-            if (t > 700) {
+            if (t > UMBRAL_DOCUMENTO_BOLETA) {
                 s += "Documento: " + r.getCliente().getTipoDocumento() + " "
                         + r.getCliente().getNumeroDocumento() + "\n";
             }
@@ -103,7 +106,7 @@ public class GeneradorComprobante {
                 s += "OP. EXONERADA: S/ " + String.format(Locale.US, "%.2f", t) + "\n";
                 s += "IGV (18%): S/ " + String.format(Locale.US, "%.2f", 0.0) + "\n";
             } else {
-                double b = t / 1.18;
+                double b = t / FACTOR_IGV;
                 double i = t - b;
                 s += "OP. GRAVADA: S/ " + String.format(Locale.US, "%.2f", b) + "\n";
                 s += "IGV (18%): S/ " + String.format(Locale.US, "%.2f", i) + "\n";
