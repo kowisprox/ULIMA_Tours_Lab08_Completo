@@ -13,8 +13,8 @@ import java.util.Locale;
  */
 public class GeneradorComprobante {
 
-    private int c = 1;  // correlativo de boletas
-    private int c2 = 1; // correlativo de facturas
+    private int correlativoBoletas = 1;  // correlativo de boletas
+    private int correlativoFacturas = 1; // correlativo de facturas
 
     // Genera el comprobante
     public String generar(Reserva r, String tipo, String ruc, String razonSocial, String direccion,
@@ -31,8 +31,8 @@ public class GeneradorComprobante {
             s += "       AGENCIA DE VIAJES ULIMA TOURS\n";
             s += "            RUC 20123456789\n";
             s += "========================================\n";
-            s += "BOLETA DE VENTA ELECTRONICA B001-" + String.format("%06d", c) + "\n";
-            c++;
+            s += "BOLETA DE VENTA ELECTRONICA B001-" + String.format("%06d", correlativoBoletas) + "\n";
+            correlativoBoletas++;
             s += "Fecha de emision: " + (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
                     + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
             s += "Cliente: " + r.getCliente().getNombres() + "\n";
@@ -72,8 +72,8 @@ public class GeneradorComprobante {
             s += "       AGENCIA DE VIAJES ULIMA TOURS\n";
             s += "            RUC 20123456789\n";
             s += "========================================\n";
-            s += "FACTURA ELECTRONICA F001-" + String.format("%06d", c2) + "\n";
-            c2++;
+            s += "FACTURA ELECTRONICA F001-" + String.format("%06d", correlativoFacturas) + "\n";
+            correlativoFacturas++;
             s += "Fecha de emision: " + (fecha.getDayOfMonth() < 10 ? "0" : "") + fecha.getDayOfMonth() + "/"
                     + (fecha.getMonthValue() < 10 ? "0" : "") + fecha.getMonthValue() + "/" + fecha.getYear() + "\n";
             s += "Senor(es): " + razonSocial.trim() + "\n";
