@@ -9,9 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Reporte mensual de ventas de la agencia.
- */
+/** Reporte mensual de ventas. La salida textual es compatible con la versión original. */
 public class ReporteVentas {
     private static final double LIMITE_COMISION_PRIMER_TRAMO = 20000.0;
     private static final double LIMITE_COMISION_SEGUNDO_TRAMO = 50000.0;
@@ -23,43 +21,38 @@ public class ReporteVentas {
         String rep = "REPORTE DE VENTAS " + (mes < 10 ? "0" : "") + mes + "/" + anio + "\n";
         rep += "----------------------------------------\n";
 
-        // ventas nacionales
         double tn = 0;
+        double ti = 0;
         int cn = 0;
+        int ci = 0;
         int pn = 0;
+        int pi = 0;
+        Map<String, Integer> m = new TreeMap<>();
+
+        // Un solo recorrido: evita tres filtros idénticos y mantiene el orden original.
         for (Reserva x : lista) {
             if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
                     && x.getFechaReserva().getYear() == anio) {
                 if (x.getPaquete().getTipoDestino() == TipoDestino.NACIONAL) {
-                    tn = tn + x.getMontoTotal().doubleValue();
+                    tn += x.getMontoTotal().doubleValue();
                     cn++;
-                    pn = pn + x.getPasajeros();
+                    pn += x.getPasajeros();
+                } else if (x.getPaquete().getTipoDestino() == TipoDestino.INTERNACIONAL) {
+                    ti += x.getMontoTotal().doubleValue();
+                    ci++;
+                    pi += x.getPasajeros();
                 }
+                m.merge(x.getPaquete().getDestino(), x.getPasajeros(), Integer::sum);
             }
         }
+
         rep += "Nacional:      " + cn + " reservas, " + pn + " pasajeros, S/ "
                 + String.format(Locale.US, "%.2f", tn) + "\n";
-
-        // ventas internacionales
-        double ti = 0;
-        int ci = 0;
-        int pi = 0;
-        for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
-                if (x.getPaquete().getTipoDestino() == TipoDestino.INTERNACIONAL) {
-                    ti = ti + x.getMontoTotal().doubleValue();
-                    ci++;
-                    pi = pi + x.getPasajeros();
-                }
-            }
-        }
         rep += "Internacional: " + ci + " reservas, " + pi + " pasajeros, S/ "
                 + String.format(Locale.US, "%.2f", ti) + "\n";
         rep += "TOTAL:         " + (cn + ci) + " reservas, " + (pn + pi) + " pasajeros, S/ "
                 + String.format(Locale.US, "%.2f", tn + ti) + "\n";
 
-        // comision para los vendedores segun el total vendido
         double com;
         if (tn + ti > LIMITE_COMISION_SEGUNDO_TRAMO) {
             com = (tn + ti) * TASA_COMISION_ALTA;
@@ -70,19 +63,6 @@ public class ReporteVentas {
         }
         rep += "Comision vendedores: S/ " + String.format(Locale.US, "%.2f", com) + "\n";
 
-        // destino mas vendido (por pasajeros)
-        Map<String, Integer> m = new TreeMap<>();
-        for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
-                String d = x.getPaquete().getDestino();
-                if (m.containsKey(d)) {
-                    m.put(d, m.get(d) + x.getPasajeros());
-                } else {
-                    m.put(d, x.getPasajeros());
-                }
-            }
-        }
         String top = "-";
         int max = 0;
         for (String k : m.keySet()) {
