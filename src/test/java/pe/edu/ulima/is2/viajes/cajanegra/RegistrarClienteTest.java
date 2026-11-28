@@ -105,6 +105,7 @@ class RegistrarClienteTest {
                 service.registrar(tipo, num, nombres, email, fecha)
         );
         assertEquals(campoEsperado, ex.getCampo());
+        assertTrue(repo.listar().isEmpty(), "No debe persistirse un registro inválido");
     }
 
     @Test
@@ -115,6 +116,7 @@ class RegistrarClienteTest {
                 service.registrar("DNI", "12345678", nombre61, "juan@mail.com", "2000-01-01")
         );
         assertEquals("nombres", ex.getCampo());
+        assertTrue(repo.listar().isEmpty(), "No debe persistirse un nombre inválido");
     }
 
     @Test
@@ -125,6 +127,8 @@ class RegistrarClienteTest {
                 service.registrar("DNI", "87654321", "Otro Nombre", "otro@mail.com", "1992-01-01")
         );
         assertEquals("numeroDocumento", ex.getCampo());
+        assertEquals(1, repo.listar().size(), "El registro original debe mantenerse intacto");
+        assertEquals("Carlos Ruiz", repo.listar().get(0).getNombres());
     }
 
     @Test
@@ -136,5 +140,7 @@ class RegistrarClienteTest {
                 service.registrar("PASAPORTE", "xy987654", "Otro Nombre", "otro@mail.com", "1992-01-01")
         );
         assertEquals("numeroDocumento", ex.getCampo());
+        assertEquals(1, repo.listar().size(), "El registro original debe mantenerse intacto");
+        assertEquals("Carlos Ruiz", repo.listar().get(0).getNombres());
     }
 }
