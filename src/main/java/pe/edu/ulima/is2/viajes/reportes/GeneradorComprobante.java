@@ -20,8 +20,24 @@ public class GeneradorComprobante {
     private int correlativoFacturas = 1; // correlativo de facturas
 
     // Genera el comprobante
+    /** Interfaz compatible con la aplicación y las pruebas de caracterización existentes. */
     public String generar(Reserva r, String tipo, String ruc, String razonSocial, String direccion,
                           boolean detalle, LocalDate fecha) {
+        return generar(r, new DatosEmision(tipo, ruc, razonSocial, direccion, detalle, fecha));
+    }
+
+    /** Agrupa los seis parámetros de emisión en un único objeto inmutable. */
+    public record DatosEmision(String tipo, String ruc, String razonSocial, String direccion,
+                              boolean detalle, LocalDate fecha) { }
+
+    /** Nueva entrada de diseño: dos parámetros en lugar de siete. */
+    public String generar(Reserva r, DatosEmision datos) {
+        String tipo = datos.tipo();
+        String ruc = datos.ruc();
+        String razonSocial = datos.razonSocial();
+        String direccion = datos.direccion();
+        boolean detalle = datos.detalle();
+        LocalDate fecha = datos.fecha();
         String s = "";
         // obtener el total
         double t = r.getMontoTotal().doubleValue();
