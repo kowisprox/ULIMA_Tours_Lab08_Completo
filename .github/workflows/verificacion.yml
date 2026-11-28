@@ -1,0 +1,52 @@
+name: Verificación laboratorio opcional
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  pruebas-y-mutacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Medición inicial y final
+        shell: bash
+        run: bash scripts/verificar.sh
+      - name: Resumen de métricas
+        if: always()
+        run: python3 scripts/resumen.py .evidencias | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Descargar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-laboratorio
+          path: .evidencias/
+          include-hidden-files: true
+          if-no-files-found: warn
+  historial-refactoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Comprobación retrospectiva de cada refactoring
+        shell: bash
+        run: |
+          set -euo pipefail
+          for sha in 0ad944e 87c95e6 2479a65 5be67e6 918ba78 c832b00 69d2dd8 c51c47d; do
+            echo "=== $sha ==="
+            git checkout --detach "$sha"
+            mvn -B clean test
+          done

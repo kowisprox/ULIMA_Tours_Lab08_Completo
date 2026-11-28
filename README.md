@@ -1,4 +1,4 @@
-# ULIMA Tours — Gestión de una agencia de viajes
+# Laboratorio opcional — ULIMA Tours (A, B, C, D y E)
 
 Aplicación de consola para gestionar paquetes turísticos, clientes, reservas, comprobantes y
 reportes de ventas, usada como sistema bajo prueba en el curso de Ingeniería de Software II.
@@ -60,10 +60,10 @@ src/main/java/pe/edu/ulima/is2/viajes
     └── ReporteVentas
 
 src/test/java/pe/edu/ulima/is2/viajes
-├── cajablanca/                     (a implementar) PoliticaCancelacionTest
-├── cajanegra/                      (a implementar) RegistrarClienteTest
-├── mocks/ReservaServiceTest        Configuración de Mockito + un caso de ejemplo
-├── mutacion/CalculadoraPrecioTest  Suite heredada con alta cobertura... ¿y buena calidad?
+├── cajablanca/                     PoliticaCancelacionTest (9 caminos)
+├── cajanegra/                      RegistrarClienteTest (particiones equivalentes)
+├── mocks/ReservaServiceTest        Stubs Mockito, MK01–MK15
+├── mutacion/CalculadoraPrecioTest  Pruebas exactas y valores límite P1–P8
 └── refactoring/                    Pruebas de caracterización (golden master) de reportes/
 ```
 
@@ -82,3 +82,12 @@ App ──> ReservaService.reservar(...)
 
 Todas las dependencias de `ReservaService` se reciben por el constructor (inyección de
 dependencias), incluido el `Clock`. Por eso pueden reemplazarse por *mocks* en las pruebas unitarias.
+
+## Entrega opcional
+
+- Laboratorio a reemplazar: por indicar en Blackboard.
+- Las cinco partes están incluidas. Los commits de refactoring se conservan en el historial.
+- DEF-01 y DEF-02 se documentan y sus pruebas se excluyen del build ordinario con `@Tag("defecto")`.
+- GitHub Actions: al publicar el repositorio, la pestaña Actions ejecutará Maven y PIT inicial/final y conservará los reportes como artefacto `evidencias-laboratorio`. El segundo job verifica retrospectivamente cada refactoring; no constituye evidencia de una ejecución previa a los commits.
+- Los resultados posteriores no están aún medidos en el entorno de elaboración. Verificar los logs y adjuntar las capturas auténticas; si falla la ejecución, no afirmar BUILD SUCCESS.
+- En Windows se puede usar `PASOS_VERIFICAR_WINDOWS.bat` para la suite final, o Git Bash con `bash scripts/verificar.sh` para ambas versiones (requiere Maven y Java 17+).
