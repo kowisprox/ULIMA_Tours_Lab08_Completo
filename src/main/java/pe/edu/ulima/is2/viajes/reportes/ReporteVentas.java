@@ -31,8 +31,7 @@ public class ReporteVentas {
 
         // Un solo recorrido: evita tres filtros idénticos y mantiene el orden original.
         for (Reserva x : lista) {
-            if (x.getEstado() == EstadoReserva.CONFIRMADA && x.getFechaReserva().getMonthValue() == mes
-                    && x.getFechaReserva().getYear() == anio) {
+            if (correspondeAlMes(x, mes, anio)) {
                 if (x.getPaquete().getTipoDestino() == TipoDestino.NACIONAL) {
                     tn += x.getMontoTotal().doubleValue();
                     cn++;
@@ -73,5 +72,11 @@ public class ReporteVentas {
         }
         rep += "Destino mas vendido: " + top + (max > 0 ? " (" + max + " pasajeros)" : "") + "\n";
         return rep;
+    }
+    /** Decompose Conditional: encapsula la regla que hace elegible una venta. */
+    private boolean correspondeAlMes(Reserva reserva, int mes, int anio) {
+        return reserva.getEstado() == EstadoReserva.CONFIRMADA
+                && reserva.getFechaReserva().getMonthValue() == mes
+                && reserva.getFechaReserva().getYear() == anio;
     }
 }
